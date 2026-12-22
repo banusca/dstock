@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dstock · Stock optimisation</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <h1>dstock</h1>
+  <span>Stock optimisation, offline in your browser</span>
+</header>
+
+<main>
+  <!-- Left column: input + settings -->
+  <aside>
+    <section class="panel">
+      <h2>1 · Stock</h2>
+      <div id="drop" class="drop" tabindex="0">
+        <strong>Drop a CSV here</strong> or click to browse<br>
+        <small>Columns: Store, Product, Stock, Optim, Type</small>
+      </div>
+      <input id="file" type="file" accept=".csv,text/csv" class="hidden">
+      <div class="row" style="margin-top:10px; justify-content:space-between">
+        <button class="link" id="loadExample">Load example data</button>
+        <span id="stockInfo" class="empty-note"></span>
+      </div>
+      <div id="parseError" class="error hidden"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2 · Settings</h2>
+      <label class="field">
+        <span>Minimum units per transfer</span>
+        <input id="minProducts" type="number" min="1" value="20">
+        <small>A transfer only happens if it moves at least this many units.</small>
+      </label>
+      <label class="field">
+        <span>Max destinations per store</span>
+        <input id="maxTo" type="number" min="1" value="4">
+        <small>How many other stores one store may send to.</small>
+      </label>
+      <label class="field">
+        <span>Secure stock in</span>
+        <div id="secureChips" class="chips"><span class="empty-note">Load stock to choose stores</span></div>
+        <small>Priority receivers: served first.</small>
+      </label>
+      <label class="field">
+        <span>De-stock</span>
+        <div id="destockChips" class="chips"><span class="empty-note">Load stock to choose stores</span></div>
+        <small>Priority senders: emptied first.</small>
+      </label>
+      <label class="field">
+        <span>Threads</span>
+        <input id="threads" type="number" min="1" value="4">
+        <small id="threadsHint">Parallel workers.</small>
+      </label>
+      <button id="run" class="primary" disabled>Run optimisation</button>
+      <div id="progressBox" class="hidden">
+        <div class="progress"><div id="progressBar"></div></div>
+        <div class="row" style="justify-content:space-between">
+          <span id="progressText" class="status" style="margin:0"></span>
+          <button class="small" id="cancel">Cancel</button>
+        </div>
+      </div>
+      <div id="runStatus" class="status"></div>
+    </section>
+  </aside>
+
+  <!-- Right column: results / data -->
+  <section>
+    <div id="kpis" class="kpis hidden"></div>
+
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="transfers">Transfers <span class="count" id="cTransfers">0</span></button>
+        <button class="tab" data-tab="matrix">Stock matrix</button>
+        <button class="tab" data-tab="data">Input data <span class="count" id="cRows">0</span></button>
+        <button class="tab" data-tab="history">History <span class="count" id="cHistory">0</span></button>
+      </div>
+
+      <!-- Transfers -->
+      <div data-pane="transfers">
+        <div id="transfersEmpty" class="placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>
+          <div>Load stock and run an optimisation to see the proposed transfers.</div>
+        </div>
+        <div id="transfersOut" class="hidden">
+          <div class="section-head">
+            <div class="row">
+              <button class="small view-btn active" data-view="cards">Cards</button>
+              <button class="small view-btn" data-view="table">Table</button>
+            </div>
+            <button class="small" id="exportCsv">⬇ Export transfers CSV</button>
+          </div>
+          <div id="transferCards"></div>
+          <div id="transferTable" class="scroll hidden"></div>
+        </div>
+      </div>
+
+      <!-- Stock matrix -->
+      <div data-pane="matrix" class="hidden">
+        <div class="legend">
+          <span><span class="cell out">0 / n</span> out of stock</span>
+          <span><span class="cell low">x / n</span> below target</span>
+          <span><span class="cell ok">n / n</span> on target</span>
+          <span><span class="cell over">x / n</span> above target</span>
+          <span>Cells show <b>stock / target</b>; struck values are before optimisation.</span>
+        </div>
+        <div class="filters">
+          <input type="text" id="mStore" placeholder="Filter stores…">
+          <input type="text" id="mProduct" placeholder="Filter products…">
+        </div>
+        <div id="matrixOut" class="scroll"><div class="placeholder">No stock loaded.</div></div>
+      </div>
+
+      <!-- Input data editor -->
+      <div data-pane="data" class="hidden">
+        <div class="section-head">
+          <span class="empty-note">Edit values in place. Changes apply to the next run.</span>
+          <div class="row">
+            <button class="small" id="addRow">+ Add row</button>
+            <button class="small" id="exportStock">⬇ Export stock CSV</button>
+          </div>
+        </div>
+        <div class="filters">
+          <input type="text" id="dStore" placeholder="Filter stores…">
+          <input type="text" id="dProduct" placeholder="Filter products…">
+        </div>
+        <div id="dataOut" class="scroll"><div class="placeholder">No stock loaded.</div></div>
+      </div>
+
+      <!-- History -->
+      <div data-pane="history" class="hidden">
+        <div class="section-head">
+          <span class="empty-note">Every run is saved in this browser, grouped by stock data.</span>
+          <button class="small hidden" id="clearHistory">Clear history</button>
+        </div>
+        <div id="historyOut" class="scroll"><div class="placeholder">Load stock to see its earlier optimisations.</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Plain scripts (not ES modules) so the page also works when opened from disk. Order matters. -->
+<script src="src/core/worker.js"></script>
+<script src="src/core/pool.js"></script>
+<script src="src/core/dataset.js"></script>
+<script src="src/core/optimizer.js"></script>
+<script src="src/core/csv.js"></script>
+<script src="src/storage/history.js"></script>
+<script src="src/example.js"></script>
+<script src="src/ui/dom.js"></script>
+<script src="src/ui/views.js"></script>
+<script src="src/ui/app.js"></script>
+<script>dstock.app.start();</script>
+</body>
+</html>

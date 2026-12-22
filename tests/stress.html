@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dstock · stress test</title>
+<style>
+  body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 24px; color: #1b1f24; max-width: 820px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  a { color: #2f6fde; }
+  form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; margin: 16px 0; }
+  label { display: flex; flex-direction: column; font-weight: 600; font-size: 13px; }
+  label.check { flex-direction: row; align-items: center; gap: 6px; grid-column: span 3; font-weight: 400; }
+  input[type=number] { font: inherit; padding: 5px 8px; border: 1px solid #ccd; border-radius: 6px; }
+  .buttons { grid-column: span 3; display: flex; gap: 8px; }
+  button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid #2f6fde; background: #2f6fde; color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: #2f6fde; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  td { padding: 4px 14px 4px 0; border-bottom: 1px solid #e3e6ea; font-variant-numeric: tabular-nums; }
+  td:first-child { color: #6a737d; }
+  #log { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: #6a737d; white-space: pre-wrap; }
+  .pass { color: #1a8f5a; font-weight: 700; } .fail { color: #c53b3b; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>dstock stress test</h1>
+<div>Generates random stock data (same seed, same data), times the optimiser and checks it against the
+reference algorithm (a direct port of the original engine). The reference is slow on big data.
+<a href="index.html">Unit tests</a> · <a href="../index.html">App</a></div>
+
+<form id="form">
+  <label>Stores <input type="number" name="stores" value="20" min="2"></label>
+  <label>Products <input type="number" name="products" value="5000" min="1"></label>
+  <label>Seed <input type="number" name="seed" value="1"></label>
+  <label>Min units per transfer <input type="number" name="minProducts" value="20" min="1"></label>
+  <label>Max destinations <input type="number" name="maxTo" value="4" min="1"></label>
+  <label>Threads <input type="number" name="threads" min="1"></label>
+  <label class="check"><input type="checkbox" name="reference" checked> Compare with the reference algorithm (slow on big data: minutes at 20 × 5,000)</label>
+  <div class="buttons">
+    <button type="submit" id="runBtn">Run stress test</button>
+    <button type="button" class="secondary" id="downloadBtn">Download generated CSV</button>
+  </div>
+</form>
+
+<div id="log"></div>
+<table id="report"></table>
+
+<script src="../src/core/worker.js"></script>
+<script src="../src/core/pool.js"></script>
+<script src="../src/core/dataset.js"></script>
+<script src="../src/core/optimizer.js"></script>
+<script src="../src/core/csv.js"></script>
+<script src="generator.js"></script>
+<script src="reference.js"></script>
+<script src="stress.js"></script>
+</body>
+</html>
