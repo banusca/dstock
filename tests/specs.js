@@ -147,6 +147,17 @@
     assert.equal(text, "From, To, Product, Quantity\nBucuresti,Paris,Apples,2\nBucuresti,Paris,Corn,4\n");
   });
 
+  test("Exports neutralise spreadsheet formulas in names", async () => {
+    const f = dstock.csv.field;
+    assert.equal(f('=HYPERLINK("http://x","y")'), `"'=HYPERLINK(""http://x"",""y"")"`);
+    assert.equal(f("+1+1"), "'+1+1");
+    assert.equal(f("-2+3"), "'-2+3");
+    assert.equal(f("@SUM(A1)"), "'@SUM(A1)");
+    assert.equal(f("\tcmd"), "'\tcmd");
+    assert.equal(f("Paris"), "Paris");
+    assert.equal(f("a,b"), '"a,b"');
+  });
+
   /* ------------------------------------------------------------ history */
 
   test("History: save, list per input, reopen, delete", async () => {

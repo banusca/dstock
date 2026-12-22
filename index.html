@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this app's own scripts and styles may run, and the page may not send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src blob:; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>dstock · Stock optimisation</title>
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -22,7 +25,7 @@
         <small>Columns: Store, Product, Stock, Optim, Type</small>
       </div>
       <input id="file" type="file" accept=".csv,text/csv" class="hidden">
-      <div class="row" style="margin-top:10px; justify-content:space-between">
+      <div class="row spread top-gap">
         <button class="link" id="loadExample">Load example data</button>
         <span id="stockInfo" class="empty-note"></span>
       </div>
@@ -59,8 +62,8 @@
       <button id="run" class="primary" disabled>Run optimisation</button>
       <div id="progressBox" class="hidden">
         <div class="progress"><div id="progressBar"></div></div>
-        <div class="row" style="justify-content:space-between">
-          <span id="progressText" class="status" style="margin:0"></span>
+        <div class="row spread">
+          <span id="progressText" class="status flush"></span>
           <button class="small" id="cancel">Cancel</button>
         </div>
       </div>
@@ -154,6 +157,6 @@
 <script src="src/ui/dom.js"></script>
 <script src="src/ui/views.js"></script>
 <script src="src/ui/app.js"></script>
-<script>dstock.app.start();</script>
+<script src="src/main.js"></script>
 </body>
 </html>

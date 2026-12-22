@@ -158,18 +158,20 @@
     if (!state.grid) { box.innerHTML = '<div class="placeholder">Load stock to see its earlier optimisations.</div>'; return; }
     if (!state.runs.length) { box.innerHTML = '<div class="placeholder">No optimisations of this data yet. Each run is saved here automatically.</div>'; return; }
 
-    const best = Math.max(...state.runs.map(r => r.stats.osaIncrease));
+    // Records come from browser storage shared by the whole origin: force every number to a number.
+    const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    const best = Math.max(...state.runs.map(r => num(r.stats.osaIncrease)));
     box.innerHTML = `<table class="hist-table"><thead><tr>
         <th>When</th><th>File</th><th>Settings</th><th class="num">Transfers</th><th class="num">Units</th><th class="num">OSA</th><th class="num">Time</th><th></th>
       </tr></thead><tbody>${state.runs.map(r => `
-      <tr data-id="${r.id}" class="${r.id === state.resultRunId ? "current" : ""}">
+      <tr data-id="${num(r.id)}" class="${r.id === state.resultRunId ? "current" : ""}">
         <td>${esc(fmtDate(r.createdAt))}</td>
         <td class="muted">${esc(r.fileName || "")}</td>
         <td>${esc(settingsText(r.settings))}</td>
-        <td class="num">${fmtInt(r.stats.transfers)}</td>
-        <td class="num">${fmtInt(r.stats.units)}</td>
-        <td class="num ${r.stats.osaIncrease === best && best > 0 ? "best" : ""}">${fmtSigned(r.stats.osaIncrease)}</td>
-        <td class="num muted">${fmtDuration(r.stats.durationMs)}</td>
+        <td class="num">${fmtInt(num(r.stats.transfers))}</td>
+        <td class="num">${fmtInt(num(r.stats.units))}</td>
+        <td class="num ${num(r.stats.osaIncrease) === best && best > 0 ? "best" : ""}">${fmtSigned(num(r.stats.osaIncrease))}</td>
+        <td class="num muted">${fmtDuration(num(r.stats.durationMs))}</td>
         <td><div class="hist-actions">
           <button class="small" data-act="open" title="Show this result">Open</button>
           <button class="small" data-act="settings" title="Copy these settings to the form">Use settings</button>

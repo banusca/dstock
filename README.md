@@ -91,6 +91,13 @@ It can also download the generated CSV. Generated files are not kept in the repo
 To run both pages headlessly from the command line, use `node tests/ci.mjs`. It needs Chrome or Chromium (set `CHROME` if it isn't found) but no npm packages, and it exits non-zero if anything fails.
 It works through each page's `?report=<url>` option, which POSTs the results as JSON. `stress.html` also accepts `auto=1` and size parameters, for example `?auto=1&stores=20&products=5000&reference=0`.
 
+## Security
+- **Data stays in the browser.** Files are processed locally and history is kept in the browser's own storage (IndexedDB). The page loads nothing from other sites.
+- **A strict Content-Security-Policy** in `index.html` allows only the app's own scripts and styles, and forbids network requests. Even if a crafted file managed to inject code, it could not send data anywhere.
+- **Names from the CSV are always escaped** before they are shown on the page.
+- **Exports neutralise spreadsheet formulas:** a name starting with `=`, `+`, `-` or `@` is written with a leading `'`.
+- **The CI workflow** pins each GitHub Action to a commit, runs with read-only permissions except for the deploy step, and is kept up to date by Dependabot.
+
 ## Deployment
 [.github/workflows/pages.yml](.github/workflows/pages.yml) runs `tests/ci.mjs` on every push and pull request.
 When the tests pass on `main`, it publishes the app (`index.html`, `css/`, `src/`, `csv/`) to GitHub Pages at `https://<user>.github.io/dstock/`.

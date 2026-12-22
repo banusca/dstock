@@ -8,9 +8,15 @@
   const TRANSFERS_HEADER = "From, To, Product, Quantity";
   const STOCK_HEADER = "Store, Product, Stock, Optim, Type";
 
+  /**
+   * One CSV text field. Text starting with = + - @ (or a tab/CR) is prefixed with
+   * an apostrophe, so a crafted store/product name cannot run as a formula when
+   * the export is opened in a spreadsheet (CSV/formula injection).
+   */
   function field(v) {
     v = String(v);
-    return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+    return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
   }
 
   function buildBlob(header, each) {

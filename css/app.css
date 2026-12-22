@@ -95,3 +95,6 @@ td input[type=number] { width: 80px; text-align: right; }
 .hist-table .best { color: var(--good); font-weight: 700; }
 .hist-actions { display: flex; gap: 4px; }
 .muted { color: var(--muted); }
+.row.spread { justify-content: space-between; }
+.top-gap { margin-top: 10px; }
+.status.flush { margin: 0; }
